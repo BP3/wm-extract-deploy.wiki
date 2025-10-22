@@ -6,7 +6,7 @@ This page shows an example of Github pipelines files (`extract-pipelines.yml` an
 3. docker-compose: Web Modeler and Zeebe Cluster
 
 The example files in this page are for SaaS, Self-Managed and Docker Compose, but follows the same structure,
-with adjustments to the environment variables to suit as detailed in [the home page](https://github.com/BP3/wm-extract-deploy/wiki).
+with adjustments to the environment variables to suit as detailed [here](https://github.com/BP3/wm-extract-deploy/wiki).
 
 ## Variables
 It is best practice to have many of the environment variables that are required, pre-defined.
