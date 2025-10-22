@@ -14,9 +14,9 @@ Commonly these will be added as CI / CD variables defined at group level, so tha
 wide range of projects. In the example below the following variables and secrets are assumed to have
 been defined at the group level and so are simply re-used as shown.
 
-![Github CI/CD environment variable configuration](images/gh-cicd-env-vars.png)
+<img width="856" height="535" alt="image" src="https://github.com/user-attachments/assets/7fb1b829-a0ab-425f-8dab-936769aae385" />
 
-![Github CI/CD environment secret configuration](images/gh-cicd-secrets.png)
+<img width="865" height="327" alt="image" src="https://github.com/user-attachments/assets/7c005c3f-f61f-43a9-8089-107d7c59ee1e" />
 
 ## Pre-requisites
 The following items are needed to run the extraction:
@@ -41,7 +41,7 @@ Below is an example on how the Docker image could be used when defining the pipe
 
 If the `deploy` pipeline is selected, then you will be prompted to enter the `DEPLOY_TAG` value which will cause the resources committed for the tag to be deployed to Zeebe, as shown in the example below:
 
-![Github deploy pipeline runner](images/gh-pipeline-runner-deploy.png)
+<img width="358" height="244" alt="image" src="https://github.com/user-attachments/assets/bd130ab4-61d6-48e9-bc32-e43b9d6a9336" />
 
 ### `extract-pipelines.yml`
 ```yaml
