@@ -14,7 +14,7 @@ Commonly these will be added as CI / CD variables defined at group level, so tha
 wide range of projects. In the example below the following variables are assumed to have
 been defined at the group level and so are simply re-used as shown.
 
-![Bitbucket CI/CD environment variable configuration](images/bb-cicd-env-vars.png)
+<img width="894" height="819" alt="image" src="https://github.com/user-attachments/assets/6cfe6cd4-4db8-426d-aa04-91f5d4b5a7bf" />
 
 ## Pre-requisites
 The following items are needed to run the extraction:
@@ -39,7 +39,7 @@ Below is an example on how the Docker image could be used when defining the pipe
 
 If the `deploy` pipeline is selected, then you will be promoted to enter the `DEPLOY_TAG` value which will cause the resources committed for the tag to be deployed to Zeebe, as shown in the example below:
 
-![Bitbucket deploy pipeline runner](images/bb-pipeline-runner-deploy.png)
+<img width="609" height="443" alt="image" src="https://github.com/user-attachments/assets/9300ffe4-e0ac-4c6f-aa76-8d1a599102b4" />
 
 ```yaml
 pipelines:
