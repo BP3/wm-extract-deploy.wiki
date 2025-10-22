@@ -230,5 +230,5 @@ You can use the standard client id: `zeebe` and client secret: `zecret`, or add
 
 `docker build -t bp3global/wm-extract-deploy .`
 
-See [TESTING.md](TESTING.md)
+See [TESTING.md](https://github.com/BP3/wm-extract-deploy/wiki/Testing)
 
