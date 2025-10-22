@@ -6,7 +6,7 @@ This page shows an example GitLab pipeline `gitlab-ci.yml` file that can be used
 3. docker-compose: Web Modeler and Zeebe Cluster
 
 The example `gitlab-ci.yml` file in this page is for SaaS, Self-Managed and Docker Compose, but follows the same structure, 
-with adjustments to the environment variables to suit as detailed in [README.md](./README.md#supported-environment-variables).
+with adjustments to the environment variables to suit as detailed [here](https://github.com/BP3/wm-extract-deploy/wiki).
 
 ## Variables
 It is best practice to have many of the environment variables that are required, pre-defined.
