@@ -6,7 +6,7 @@ This page shows an example Bitbucket pipeline `bitbucket-pipelines.yml` file tha
 3. docker-compose: Web Modeler and Zeebe Cluster
 
 The example `bitbucket-pipelines.yml` file in this page is for SaaS, Self-Managed and Docker Compose, but follows the same structure,
-with adjustments to the environment variables to suit as detailed in [README.md](https://github.com/BP3/wm-extract-deploy/wiki).
+with adjustments to the environment variables to suit as detailed [here](https://github.com/BP3/wm-extract-deploy/wiki).
 
 ## Variables
 It is best practice is to have many of the environment variables that are required, pre-defined.
