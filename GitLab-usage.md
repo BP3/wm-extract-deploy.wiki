@@ -65,7 +65,7 @@ extract-artifacts-from-modeler:
     OAUTH2_TOKEN_URL: $OAUTH2_TOKEN_URL
     SKIP_CI: true
   script:
-    /scripts/extractDeploy.sh extract
+    /app/scripts/extractDeploy.sh extract
 
 # Example of deploying to a SaaS cluster
 deploy-modeler-artifacts-to-saas-zeebe:
@@ -80,7 +80,7 @@ deploy-modeler-artifacts-to-saas-zeebe:
     ZEEBE_CLUSTER_ID: $CAMUNDA_ZEEBE_CLUSTER_ID
     ZEEBE_CLUSTER_REGION: $CAMUNDA_CLUSTER_REGION
   script:
-    /scripts/extractDeploy.sh deploy
+    /app/scripts/extractDeploy.sh deploy
 
 # Example of deploying to a Self-Managed or Docker Compose cluster
 deploy-modeler-artifacts-to-sm-dc-zeebe:
@@ -96,5 +96,5 @@ deploy-modeler-artifacts-to-sm-dc-zeebe:
     ZEEBE_CLUSTER_HOST: $CAMUNDA_CLUSTER_HOST # This differs from SaaS
     ZEEBE_CLUSTER_PORT: $CAMUNDA_CLUSTER_PORT # This differs from SaaS
   script:
-    /scripts/extractDeploy.sh deploy
+    /app/scripts/extractDeploy.sh deploy
 ```
