@@ -14,7 +14,7 @@ Commonly these will be added as CI / CD variables defined at group level, so tha
 wide range of projects. In the example below the following variables are assumed to have
 been defined at the group level and so are simply re-used as shown.
 
-![GitLab CI/CD environment variable configuration](images/gl-cicd-env-vars.png)
+<img width="1145" height="971" alt="image" src="https://github.com/user-attachments/assets/12fbdd93-5def-4590-b956-8e91f8eea3ea" />
 
 ## Pre-requisites
 The following items are needed to run the extraction:
