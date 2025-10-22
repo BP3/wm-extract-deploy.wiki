@@ -16,8 +16,8 @@ To facilitate that, a Docker image is provided that is capable of
 those operations and is suited for use in a DevOps pipeline. 
 The operations work with any CI/CD platform and have so far been tested with:
 * [GitLab](https://github.com/BP3/wm-extract-deploy/wiki/GitLab-usage)
-* [Github](https://github.com/BP3/wm-extract-deploy/wiki/GitHub-usage)
-* [Bitbucket](https://github.com/BP3/wm-extract-deploy/wiki/BitBucket-usage)
+* [GitHub](https://github.com/BP3/wm-extract-deploy/wiki/GitHub-usage)
+* [BitBucket](https://github.com/BP3/wm-extract-deploy/wiki/BitBucket-usage)
 
 Use the links above to understand how to integrate the extract and deploy operations into your
 DevOps pipelines.
