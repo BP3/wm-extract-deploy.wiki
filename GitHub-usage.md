@@ -74,7 +74,7 @@ jobs:
           OAUTH2_TOKEN_URL: ${{ vars.OAUTH2_TOKEN_URL }}
           SKIP_CI: "true"
         run:
-          /scripts/extractDeploy.sh extract
+          /app/scripts/extractDeploy.sh extract
 
 ```
 
@@ -109,5 +109,5 @@ jobs:
           ZEEBE_CLUSTER_ID: ${{ vars.CAMUNDA_CLUSTER_ID }}
           ZEEBE_CLUSTER_REGION: ${{ vars.CAMUNDA_CLUSTER_REGION }}
         run:
-          /scripts/extractDeploy.sh deploy
+          /app/scripts/extractDeploy.sh deploy
 ```
