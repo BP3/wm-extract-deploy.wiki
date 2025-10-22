@@ -64,7 +64,7 @@ pipelines:
               export OAUTH2_CLIENT_SECRET=$CAMUNDA_WM_CLIENT_SECRET
               export OAUTH2_TOKEN_URL=$OAUTH2_TOKEN_URL
               export SKIP_CI="true"
-              /scripts/extractDeploy.sh extract
+              /app/scripts/extractDeploy.sh extract
     deploy-saas:
       - variables:
           - name: DEPLOY_TAG
@@ -80,7 +80,7 @@ pipelines:
               export PROJECT_TAG=$DEPLOY_TAG
               export ZEEBE_CLUSTER_ID=$CAMUNDA_CLUSTER_ID
               export ZEEBE_CLUSTER_REGION=$CAMUNDA_CLUSTER_REGION
-              /scripts/extractDeploy.sh deploy
+              /app/scripts/extractDeploy.sh deploy
               
     deploy-sm-dc:
       - variables:
@@ -98,7 +98,7 @@ pipelines:
               export PROJECT_TAG=$DEPLOY_TAG
               export ZEEBE_CLUSTER_HOST=$CAMUNDA_CLUSTER_HOST
               export ZEEBE_CLUSTER_PORT=$CAMUNDA_CLUSTER_PORT
-              /scripts/extractDeploy.sh deploy
+              /app/scripts/extractDeploy.sh deploy
 ```
 
 ## Sharing Pipelines
@@ -135,7 +135,7 @@ definitions:
               export SKIP_CI="true"
               export ZEEBE_CLUSTER_ID=$CAMUNDA_CLUSTER_ID
               export ZEEBE_CLUSTER_REGION=$CAMUNDA_CLUSTER_REGION
-              /scripts/extractDeploy.sh extract
+              /app/scripts/extractDeploy.sh extract
     deploy-saas:
       - variables:
           - name: DEPLOY_TAG
@@ -151,7 +151,7 @@ definitions:
               export PROJECT_TAG=$DEPLOY_TAG
               export ZEEBE_CLUSTER_ID=$CAMUNDA_CLUSTER_ID
               export ZEEBE_CLUSTER_REGION=$CAMUNDA_CLUSTER_REGION
-              /scripts/extractDeploy.sh deploy
+              /app/scripts/extractDeploy.sh deploy
               
     deploy-sm-dc:
       - variables:
@@ -169,7 +169,7 @@ definitions:
               export PROJECT_TAG=$DEPLOY_TAG
               export ZEEBE_CLUSTER_HOST=$CAMUNDA_CLUSTER_HOST
               export ZEEBE_CLUSTER_PORT=$CAMUNDA_CLUSTER_PORT
-              /scripts/extractDeploy.sh deploy
+              /app/scripts/extractDeploy.sh deploy
 ```
 
 The following `bitbucket-pipelines.yml` file then becomes part of the "template" that is applied
