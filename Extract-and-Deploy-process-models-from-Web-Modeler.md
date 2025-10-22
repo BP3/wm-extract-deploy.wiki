@@ -1,12 +1,11 @@
-# Extract and Deploy process models from Web Modeler
-## Background
+# Background
 Web Modeler does not currently have support for the extraction and deployment of resources (i.e., BPMN, DMN and Forms)
 to different CI / CD platforms such as GitLab, GitHub and Bitbucket — the user must manage this through the [WM API](https://docs.camunda.io/docs/apis-tools/web-modeler-api/overview/).
 The Web Modeler currently only has
 * An option to deploy models directly to a Zeebe cluster (subject to the user having the right roles assigned)
 * A native GitHub integration to allow users to synch the models to a repository (again, subject to the user having the right roles assigned)
 
-## Solution
+# Solution
 This project provides solutions to:
 * Extract models from Web Modeler using the Web Modeler API, and
 * Update a git repo with the extracted model
