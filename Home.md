@@ -75,7 +75,7 @@ docker run -it --rm \
       -e OAUTH2_CLIENT_SECRET="<Zeebe client secret>" \
       -e CLUSTER_ID="<Zeebe cluster Id>" \
       -e CLUSTER_REGION="<Zeebe region>" \
-      -e CAMUNDA_TENANT_ID="<Optional tenant ID for multi-tenant>"
+      -e ZEEBE_TENANT_IDS="<Optional - comma separated list of tenant IDs for multi-tenant>" \
       -e PROJECT_TAG="<Optional - Code Repository Tag to Checkout.>" \
       -e CICD_BRANCH="<Optional - Code Branch to Checkout.>" \
       -e GIT_USERNAME="<Git Username>" \
@@ -92,7 +92,7 @@ docker run -it --rm \
       -e OAUTH2_TOKEN_URL="<OAuth2 Token URL>" \
       -e CLUSTER_HOST="<Zeebe gateway hostname>" \
       -e CLUSTER_PORT="<Zeebe gateway port>" \
-      -e CAMUNDA_TENANT_ID="<Optional tenant ID for multi-tenant>" \
+      -e ZEEBE_TENANT_IDS="<Optional - comma separated list of tenant IDs for multi-tenant>" \
       -e PROJECT_TAG="<Optional - Code Repository Tag to Checkout.>" \
       -e CICD_BRANCH="<Optional - Code Branch to Checkout.>" \
       -e GIT_USERNAME="<Git Username>" \
@@ -143,7 +143,7 @@ docker run -it --rm \
 
 We support a couple of methods of specifying which Web Modeler project to interact with, either via the `CAMUNDA_WM_PROJECT` environment variable, or by providing a configuration file in the working directory/repository.
 
-The configuration file can be either YAML or JSON and by default we will look for a file named `config.[yml|yaml|json]` in the working directory. If you wish to use an alternate name, then this can be specified in the `WM_PROJECT_METADATA_FILE` environment variable. If a config file is not detected, then one will be created after the first successful execution. 
+By default we look for a file named `config.yml` in the working directory. To use a different name, set it in the `WM_PROJECT_METADATA_FILE` environment variable. The file can be YAML or JSON, chosen by its extension (`.yml`, `.yaml` or `.json`), so for example `WM_PROJECT_METADATA_FILE=config.json` reads a JSON file. Only that one file is read: a `config.yaml` or `config.json` is ignored unless `WM_PROJECT_METADATA_FILE` names it. If the config file doesn't exist, it will be created after the first successful execution.
 
 The config file should contain a project element with a child id element where the value is the id of the project in Web Modeler (the guid in the URL when accessing the project), and optionally a name property.
 
@@ -175,7 +175,7 @@ project:
 | `COMMIT_MSG`               | The message applied to the extract commit                                                                                                                                                                          | Optional (default = `Updated by Camunda extract-deploy pipeline`)                                                                                       |
 | `CONTINUE_ON_ERROR`        | Don't stop deployment if resources have errors. By default a deployment is atomic and it eiter all succeeds or nothing is deployed, this allows for some to fail deployment, but those that are valid are deployed | Optional for "deploy" operation                                                                                                                         |
 | `EXCLUDE`                  | [RegEx pattern](https://docs.python.org/3/howto/regex.html) of path segments to exclude from extraction (Default: `wmedIgnore`)                                                                                    | Optional for "extract" operation                                                                                                                        |
-| `GIT_EMAIL`                | The Git email address used for committing extracted Web Modeler files                                                                                                                                              | Required for "extract" operation                                                                                                                        |
+| `GIT_USER_EMAIL`           | The Git email address used for committing extracted Web Modeler files                                                                                                                                              | Required for "extract" operation                                                                                                                        |
 | `GIT_USERNAME`             | The Git user name used for committing extracted Web Modeler files                                                                                                                                                  | Required for "extract" operation                                                                                                                        |
 | `NO_GIT_FETCH`             | Specify `TRUE` to skip git fetch when deploying                                                                                                                                                                    | Required when running deploy.sh in AWS CodeDeploy                                                                                                       |
 | `MODEL_PATH`               | The directory that "extract" will write the extracted files to                                                                                                                                                     | Optional (default=`model`)                                                                                                                              |
@@ -188,7 +188,7 @@ project:
 | `OAUTH2_TOKEN_URL`         | The authentication endpoint URL for retrieving the OAuth2 token                                                                                                                                                    | Required for Self managed web modeler and Zeebe operations                                                                                              |
 | `OAUTH_PLATFORM`           | _Deprecated:_ The OAuth2 platform in use                                                                                                                                                                           | Optional (default = KEYCLOAK, supported values: KEYCLOAK, ENTRA)                                                                                        |
 | `SKIP_CI`                  | Indicates if upon commit, we do or do not want any pipelines to be executed. The options are "true" or "false"                                                                                                     | Required for "extract" operation                                                                                                                        |
-| `WM_PROJECT_METADATA_FILE` | The name of the web modeller project configuration file                                                                                                                                                            | Optional for operations involving web modeler (If not present, will look for`config.yml/yaml/json`)                                                     |
+| `WM_PROJECT_METADATA_FILE` | The name of the web modeller project configuration file                                                                                                                                                            | Optional for operations involving web modeler (default = `config.yml`)                                                                                  |
 | `ZEEBE_CLIENT_ID`          | Deprecated: see `OAUTH2_CLIENT_ID`                                                                                                                                                                                 |                                                                                                                                                         |
 | `ZEEBE_CLIENT_SECRET`      | Deprecated: see `OAUTH2_CLIENT_SECRET`                                                                                                                                                                             |                                                                                                                                                         |
 | `ZEEBE_TENANT_IDS`         | A comma seperated list of the tenant id(s) to deploy to for multi-tenant environments                                                                                                                              | Optional for "deploy" operations (default no tenants)                                                                                                   |

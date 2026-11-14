@@ -23,15 +23,12 @@ The following items are needed to run the extraction:
   * Make a note of the name and UUID of the project, where the UUID can be extracted from the URL of the Web Modeller project, e.g. `aaaa-bbbb-cccc-dddd-eeee` from https://modeler.camunda.io/projects/aaaa-bbbb-cccc-dddd-eeee--my-project
 * A GitLab repository:
   * Make a note of its full path, for example `/mygroup/myrepository`
-  * Repository has a file called `config.json` in the root directory, that contains at least the Id of the WM project, e.g.:
+  * Optionally, the repository has a file called `config.yml` in the root directory that contains at least the Id of the WM project. If it isn't there, it's created on the first extract. Because the pipelines below also set `CAMUNDA_WM_PROJECT`, the file isn't needed to get started. For example:
 
-```json
-{
-  "project": {
-    "id": "aaaa-bbbb-cccc-dddd-eeee",
-    "name": "My Project"
-  }
-}
+```yaml
+project:
+  id: aaaa-bbbb-cccc-dddd-eeee
+  name: My Project
 ```
 
 ## `gitlab-ci.yml`

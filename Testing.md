@@ -86,12 +86,12 @@ python python/deploy_connector_templates.py --model-path build --oauth2-client-i
 ## Docker good
 ```
 docker run -it --rm --mount type=bind,src=${PWD}/build,dst=/local --workdir /local \
--e NO_GIT=true -e WM_CLIENT_ID=webmodeler -e WM_CLIENT_SECRET=SgwpyrJuv04NdLTcBzzl1cq28EbVEXDZ \
+-e NO_GIT=true -e OAUTH2_CLIENT_ID=webmodeler -e OAUTH2_CLIENT_SECRET=SgwpyrJuv04NdLTcBzzl1cq28EbVEXDZ \
 -e OAUTH2_TOKEN_URL=http://host.docker.internal:18080/auth/realms/camunda-platform/protocol/openid-connect/token \
--e WM_HOST=host.docker.internal:8070 \
--e PROJECT=Sample \
+-e CAMUNDA_WM_HOST=host.docker.internal:8070 \
+-e CAMUNDA_WM_PROJECT=Sample \
 bp3global/wm-extract-deploy \
-extract
+deploy templates
 ```
 
 ## Bad secret
