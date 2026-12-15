@@ -9,14 +9,27 @@ The example files in this page are for SaaS, Self-Managed and Docker Compose, bu
 with adjustments to the environment variables to suit as detailed [here](https://github.com/BP3/wm-extract-deploy/wiki).
 
 ## Variables
-It is best practice to have many of the environment variables that are required, pre-defined.
-Commonly these will be added as CI / CD variables defined at group level, so that they can be re-used across a
-wide range of projects. In the example below the following variables and secrets are assumed to have
-been defined at the group level and so are simply re-used as shown.
+It's best practice to define most of the settings WMED needs as CI/CD variables, often at organization level so that many repositories can use them. The pipelines below assume the following are defined. Store the ones marked as secrets as GitHub secrets (used as `secrets.<name>`), and the rest as variables (`vars.<name>`).
 
-<img width="856" height="535" alt="image" src="https://github.com/user-attachments/assets/7fb1b829-a0ab-425f-8dab-936769aae385" />
+| Name | Kind | Used by | What it is |
+|---|---|---|---|
+| `BUILD_ACCOUNT_USER` | Variable | Extract | The username of the build account that commits the extracted models. Typically a dedicated account, not a person's. |
+| `BUILD_ACCOUNT_EMAIL` | Variable | Extract | The build account's email address, used for its commits. |
+| `BUILD_ACCOUNT_ACCESS_TOKEN` | Secret | Extract | An access token for the build account, which extract uses to push its commits. |
+| `CAMUNDA_WM_PROJECT` | Variable | Extract | The name or ID of the Web Modeler project. |
+| `CAMUNDA_WM_CLIENT_ID` | Variable | Extract | The ID of the OAuth client that extract uses for the Web Modeler API. |
+| `CAMUNDA_WM_CLIENT_SECRET` | Secret | Extract | That client's secret. |
+| `CAMUNDA_ZEEBE_CLIENT_ID` | Variable | Deploy | The ID of the OAuth client that deploy uses for the cluster. |
+| `CAMUNDA_ZEEBE_CLIENT_SECRET` | Secret | Deploy | That client's secret. |
+| `CAMUNDA_CLUSTER_ID` | Variable | Deploy (SaaS) | The ID of the SaaS cluster to deploy to. |
+| `CAMUNDA_CLUSTER_REGION` | Variable | Deploy (SaaS) | The SaaS cluster's region, such as `bru-2`. |
+| `OAUTH2_TOKEN_URL` | Variable | Extract, deploy | Your identity provider's token URL. For SaaS, set it to `https://login.cloud.camunda.io/oauth/token`: in 2.3.3 an empty value stops extract working. |
 
-<img width="865" height="327" alt="image" src="https://github.com/user-attachments/assets/7c005c3f-f61f-43a9-8089-107d7c59ee1e" />
+## Image version
+The examples below use release `2.3.3` of the image (`bp3global/wm-extract-deploy:2.3.3`). Pin a release like this
+rather than using the image with no version, which is `latest`: otherwise your pipelines change whenever a new release
+comes out. The [releases page](https://github.com/BP3/wm-extract-deploy/releases) lists each release and what changed.
+The same image is also published as `ghcr.io/bp3/wm-extract-deploy`.
 
 ## Pre-requisites
 The following items are needed to run the extraction:
@@ -51,7 +64,7 @@ jobs:
   extract:
     runs-on: ubuntu-latest
     container:
-      image: bp3global/wm-extract-deploy
+      image: bp3global/wm-extract-deploy:2.3.3
       options: --user 1001
     steps:
       - name: Checkout repository
@@ -91,20 +104,20 @@ jobs:
   deploy:
     runs-on: ubuntu-latest
     container:
-      image: bp3global/wm-extract-deploy
+      image: bp3global/wm-extract-deploy:2.3.3
       options: --user 1001
     steps:
       - name: Checkout repository
         uses: actions/checkout@v4
 
-      - name: Extract resource files
+      - name: Deploy resource files
         env:
           PROJECT_TAG: ${{ inputs.deploy_tag }}
           OAUTH2_CLIENT_ID: ${{ vars.CAMUNDA_ZEEBE_CLIENT_ID }}
           OAUTH2_CLIENT_SECRET: ${{ secrets.CAMUNDA_ZEEBE_CLIENT_SECRET }}
           OAUTH2_TOKEN_URL: ${{ vars.OAUTH2_TOKEN_URL }}
-          ZEEBE_CLUSTER_ID: ${{ vars.CAMUNDA_CLUSTER_ID }}
-          ZEEBE_CLUSTER_REGION: ${{ vars.CAMUNDA_CLUSTER_REGION }}
+          CLUSTER_ID: ${{ vars.CAMUNDA_CLUSTER_ID }}
+          CLUSTER_REGION: ${{ vars.CAMUNDA_CLUSTER_REGION }}
         run:
           /app/scripts/extractDeploy.sh deploy
 ```

@@ -145,6 +145,48 @@ docker run -it --rm \
           bp3global/wm-extract-deploy deploy templates
 ```
 
+# How deploy and extract work
+This describes release 2.3.3.
+
+## Deploy
+* **What it checks out:** unless `NO_GIT` or `NO_GIT_FETCH` is set, deploy first fetches and checks out the tag in
+  `PROJECT_TAG`, or if that isn't set, the branch in `CICD_BRANCH` (default `main`). Set `NO_GIT` to deploy the files
+  that are already there, such as the commit your CI job checked out.
+* **What it deploys:** every `.bpmn`, `.dmn` and `.form` file under `MODEL_PATH` (default: the current directory),
+  in subfolders too. Other files are ignored. If there are none, deploy logs a warning and exits successfully.
+* **One deployment, all or nothing:** the files go to the cluster as a single deployment. If any of them is invalid,
+  the cluster rejects the whole deployment, nothing is deployed, and WMED logs the errors for every invalid file and
+  exits with code 3.
+* **Versions:** the cluster compares each deployment with what it already has.
+  * If nothing has changed, it creates no new versions.
+  * If any file has changed, *every* process, decision and form in the deployment gets a new version, including the
+    ones that didn't change.
+  * Files are compared byte for byte, along with their file name, so a whitespace change or a renamed file counts as a
+    change. Deploying older content again also creates a new version, which becomes the latest.
+* **Tenants:** with `ZEEBE_TENANT_IDS`, the same files are deployed separately to each tenant.
+* **`CONTINUE_ON_ERROR`:** deploys the files one at a time instead.
+  * A file that fails is logged and skipped, and WMED still exits successfully, so a CI job can pass when only some
+    files were deployed. Check the log.
+  * Each file gets its own new version only if it changed.
+  * On Camunda 8.10, a call activity, business rule task or linked form whose binding type is `deployment` must be
+    deployed together with its target, so those files fail in this mode.
+  * In 2.3.3, any value turns it on, even `false`. Leave it unset to keep it off.
+
+## Extract
+* **What it extracts:** every file in the Web Modeler project (named by `CAMUNDA_WM_PROJECT` or the
+  [configuration file](#web-modeler-project-configuration)) is written to `MODEL_PATH` (default: the current
+  directory), in the same folders as in Web Modeler. Files already there are overwritten. Any file or folder whose
+  name matches `EXCLUDE` (default `wmedIgnore`) is skipped.
+* **With git (the default):** extract checks out `CICD_BRANCH` (default `main`) and removes its `.bpmn`, `.dmn` and
+  `.form` files from `MODEL_PATH`, so models deleted in Web Modeler are deleted from the repository too. It then
+  extracts, and commits and pushes the `.bpmn`, `.dmn` and `.form` files and the configuration file. Other files are
+  extracted but not committed.
+  * Known issue in 2.3.3: if `MODEL_PATH` has models directly in it as well as in subfolders, changes to the models in
+    the subfolders aren't committed, including new and deleted models. Keeping all the models in subfolders, or all
+    directly in `MODEL_PATH`, avoids it.
+* **With `NO_GIT`:** extract only writes the files. It doesn't remove files for models that were deleted in Web
+  Modeler, so to get an exact copy of the project, extract into an empty folder.
+
 # Web Modeler project configuration
 
 We support a couple of methods of specifying which Web Modeler project to interact with, either via the `CAMUNDA_WM_PROJECT` environment variable, or by providing a configuration file in the working directory/repository.

@@ -9,12 +9,29 @@ The example `gitlab-ci.yml` file in this page is for SaaS, Self-Managed and Dock
 with adjustments to the environment variables to suit as detailed [here](https://github.com/BP3/wm-extract-deploy/wiki).
 
 ## Variables
-It is best practice to have many of the environment variables that are required, pre-defined.
-Commonly these will be added as CI / CD variables defined at group level, so that they can be re-used across a
-wide range of projects. In the example below the following variables are assumed to have
-been defined at the group level and so are simply re-used as shown.
+It's best practice to define most of the settings WMED needs as CI/CD variables, often at group level so that many repositories can use them. The pipelines below assume the following are defined. Mark the ones listed as masked so that GitLab hides them in job logs.
 
-<img width="1145" height="971" alt="image" src="https://github.com/user-attachments/assets/12fbdd93-5def-4590-b956-8e91f8eea3ea" />
+| Name | Masked | Used by | What it is |
+|---|---|---|---|
+| `BUILD_ACCOUNT_USER` | No | Extract | The username of the build account that commits the extracted models. Typically a dedicated account, not a person's. |
+| `BUILD_ACCOUNT_EMAIL` | No | Extract | The build account's email address, used for its commits. |
+| `BUILD_ACCOUNT_ACCESS_TOKEN` | Yes | Extract | An access token for the build account, which extract uses to push its commits. |
+| `CAMUNDA_WM_PROJECT` | No | Extract | The name or ID of the Web Modeler project. |
+| `CAMUNDA_WM_CLIENT_ID` | No | Extract | The ID of the OAuth client that extract uses for the Web Modeler API. |
+| `CAMUNDA_WM_CLIENT_SECRET` | Yes | Extract | That client's secret. |
+| `CAMUNDA_ZEEBE_CLIENT_ID` | No | Deploy | The ID of the OAuth client that deploy uses for the cluster. |
+| `CAMUNDA_ZEEBE_CLIENT_SECRET` | Yes | Deploy | That client's secret. |
+| `CAMUNDA_CLUSTER_ID` | No | Deploy (SaaS) | The ID of the SaaS cluster to deploy to. |
+| `CAMUNDA_CLUSTER_REGION` | No | Deploy (SaaS) | The SaaS cluster's region, such as `bru-2`. |
+| `CAMUNDA_CLUSTER_HOST` | No | Deploy (Self-Managed) | The hostname of the cluster's gateway. |
+| `CAMUNDA_CLUSTER_PORT` | No | Deploy (Self-Managed) | The gateway's gRPC port, usually `26500`. |
+| `OAUTH2_TOKEN_URL` | No | Extract, deploy | Your identity provider's token URL. For SaaS, set it to `https://login.cloud.camunda.io/oauth/token`: in 2.3.3 an empty value stops extract working. |
+
+## Image version
+The examples below use release `2.3.3` of the image (`bp3global/wm-extract-deploy:2.3.3`). Pin a release like this
+rather than using the image with no version, which is `latest`: otherwise your pipelines change whenever a new release
+comes out. The [releases page](https://github.com/BP3/wm-extract-deploy/releases) lists each release and what changed.
+The same image is also published as `ghcr.io/bp3/wm-extract-deploy`.
 
 ## Pre-requisites
 The following items are needed to run the extraction:
@@ -35,7 +52,7 @@ project:
 Below is an example on how the Docker image could be used when defining the pipeline configuration. It shows two stages, 'extract' and 'deploy', that are executed based on the state of the `MODE` and `DEPLOY_TAG` environment variables.
 
 ```yaml
-image: bp3global/wm-extract-deploy
+image: bp3global/wm-extract-deploy:2.3.3
 
 variables:
   CICD_PLATFORM: gitlab
@@ -74,8 +91,8 @@ deploy-modeler-artifacts-to-saas-zeebe:
     OAUTH2_CLIENT_ID: $CAMUNDA_ZEEBE_CLIENT_ID
     OAUTH2_CLIENT_SECRET: $CAMUNDA_ZEEBE_CLIENT_SECRET
     PROJECT_TAG: $DEPLOY_TAG
-    ZEEBE_CLUSTER_ID: $CAMUNDA_ZEEBE_CLUSTER_ID
-    ZEEBE_CLUSTER_REGION: $CAMUNDA_CLUSTER_REGION
+    CLUSTER_ID: $CAMUNDA_CLUSTER_ID
+    CLUSTER_REGION: $CAMUNDA_CLUSTER_REGION
   script:
     /app/scripts/extractDeploy.sh deploy
 
@@ -90,8 +107,8 @@ deploy-modeler-artifacts-to-sm-dc-zeebe:
     OAUTH2_CLIENT_SECRET: $CAMUNDA_ZEEBE_CLIENT_SECRET
     OAUTH2_TOKEN_URL: $OAUTH2_TOKEN_URL
     PROJECT_TAG: $DEPLOY_TAG
-    ZEEBE_CLUSTER_HOST: $CAMUNDA_CLUSTER_HOST # This differs from SaaS
-    ZEEBE_CLUSTER_PORT: $CAMUNDA_CLUSTER_PORT # This differs from SaaS
+    CLUSTER_HOST: $CAMUNDA_CLUSTER_HOST # This differs from SaaS
+    CLUSTER_PORT: $CAMUNDA_CLUSTER_PORT # This differs from SaaS
   script:
     /app/scripts/extractDeploy.sh deploy
 ```
