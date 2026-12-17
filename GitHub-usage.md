@@ -23,10 +23,10 @@ It's best practice to define most of the settings WMED needs as CI/CD variables,
 | `CAMUNDA_ZEEBE_CLIENT_SECRET` | Secret | Deploy | That client's secret. |
 | `CAMUNDA_CLUSTER_ID` | Variable | Deploy (SaaS) | The ID of the SaaS cluster to deploy to. |
 | `CAMUNDA_CLUSTER_REGION` | Variable | Deploy (SaaS) | The SaaS cluster's region, such as `bru-2`. |
-| `OAUTH2_TOKEN_URL` | Variable | Extract, deploy | Your identity provider's token URL. For SaaS, set it to `https://login.cloud.camunda.io/oauth/token`: in 2.3.3 an empty value stops extract working. |
+| `OAUTH2_TOKEN_URL` | Variable | Extract, deploy | Your identity provider's token URL. For SaaS you can leave it empty, and WMED uses `https://login.cloud.camunda.io/oauth/token` (before 2.4.0, an empty value stopped extract working). |
 
 ## Image version
-The examples below use release `2.3.3` of the image (`bp3global/wm-extract-deploy:2.3.3`). Pin a release like this
+The examples below use release `2.4.0` of the image (`bp3global/wm-extract-deploy:2.4.0`). Pin a release like this
 rather than using the image with no version, which is `latest`: otherwise your pipelines change whenever a new release
 comes out. The [releases page](https://github.com/BP3/wm-extract-deploy/releases) lists each release and what changed.
 The same image is also published as `ghcr.io/bp3/wm-extract-deploy`.
@@ -64,7 +64,7 @@ jobs:
   extract:
     runs-on: ubuntu-latest
     container:
-      image: bp3global/wm-extract-deploy:2.3.3
+      image: bp3global/wm-extract-deploy:2.4.0
       options: --user 1001
     steps:
       - name: Checkout repository
@@ -104,7 +104,7 @@ jobs:
   deploy:
     runs-on: ubuntu-latest
     container:
-      image: bp3global/wm-extract-deploy:2.3.3
+      image: bp3global/wm-extract-deploy:2.4.0
       options: --user 1001
     steps:
       - name: Checkout repository

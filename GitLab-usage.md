@@ -25,10 +25,10 @@ It's best practice to define most of the settings WMED needs as CI/CD variables,
 | `CAMUNDA_CLUSTER_REGION` | No | Deploy (SaaS) | The SaaS cluster's region, such as `bru-2`. |
 | `CAMUNDA_CLUSTER_HOST` | No | Deploy (Self-Managed) | The hostname of the cluster's gateway. |
 | `CAMUNDA_CLUSTER_PORT` | No | Deploy (Self-Managed) | The gateway's gRPC port, usually `26500`. |
-| `OAUTH2_TOKEN_URL` | No | Extract, deploy | Your identity provider's token URL. For SaaS, set it to `https://login.cloud.camunda.io/oauth/token`: in 2.3.3 an empty value stops extract working. |
+| `OAUTH2_TOKEN_URL` | No | Extract, deploy | Your identity provider's token URL. For SaaS you can leave it empty, and WMED uses `https://login.cloud.camunda.io/oauth/token` (before 2.4.0, an empty value stopped extract working). |
 
 ## Image version
-The examples below use release `2.3.3` of the image (`bp3global/wm-extract-deploy:2.3.3`). Pin a release like this
+The examples below use release `2.4.0` of the image (`bp3global/wm-extract-deploy:2.4.0`). Pin a release like this
 rather than using the image with no version, which is `latest`: otherwise your pipelines change whenever a new release
 comes out. The [releases page](https://github.com/BP3/wm-extract-deploy/releases) lists each release and what changed.
 The same image is also published as `ghcr.io/bp3/wm-extract-deploy`.
@@ -52,7 +52,7 @@ project:
 Below is an example on how the Docker image could be used when defining the pipeline configuration. It shows two stages, 'extract' and 'deploy', that are executed based on the state of the `MODE` and `DEPLOY_TAG` environment variables.
 
 ```yaml
-image: bp3global/wm-extract-deploy:2.3.3
+image: bp3global/wm-extract-deploy:2.4.0
 
 variables:
   CICD_PLATFORM: gitlab

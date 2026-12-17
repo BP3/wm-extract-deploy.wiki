@@ -146,14 +146,15 @@ docker run -it --rm \
 ```
 
 # How deploy and extract work
-This describes release 2.3.3.
+This describes release 2.4.0.
 
 ## Deploy
 * **What it checks out:** unless `NO_GIT` or `NO_GIT_FETCH` is set, deploy first fetches and checks out the tag in
   `PROJECT_TAG`, or if that isn't set, the branch in `CICD_BRANCH` (default `main`). Set `NO_GIT` to deploy the files
   that are already there, such as the commit your CI job checked out.
 * **What it deploys:** every `.bpmn`, `.dmn` and `.form` file under `MODEL_PATH` (default: the current directory),
-  in subfolders too. Other files are ignored. If there are none, deploy logs a warning and exits successfully.
+  in subfolders too. Other files are ignored. If there are none, deploy logs a warning and exits successfully (the
+  warning only shows with `LOG_LEVEL=WARNING` or lower; see [Logging](#logging)).
 * **One deployment, all or nothing:** the files go to the cluster as a single deployment. If any of them is invalid,
   the cluster rejects the whole deployment, nothing is deployed, and WMED logs the errors for every invalid file and
   exits with code 3.
@@ -170,22 +171,40 @@ This describes release 2.3.3.
   * Each file gets its own new version only if it changed.
   * On Camunda 8.10, a call activity, business rule task or linked form whose binding type is `deployment` must be
     deployed together with its target, so those files fail in this mode.
-  * In 2.3.3, any value turns it on, even `false`. Leave it unset to keep it off.
+  * `true`, `1` or `yes` turn it on; `false`, `0`, `no` or empty leave it off. Before 2.4.0 any value turned it on,
+    even `false`.
 
 ## Extract
 * **What it extracts:** every file in the Web Modeler project (named by `CAMUNDA_WM_PROJECT` or the
   [configuration file](#web-modeler-project-configuration)) is written to `MODEL_PATH` (default: the current
   directory), in the same folders as in Web Modeler. Files already there are overwritten. Any file or folder whose
   name matches `EXCLUDE` (default `wmedIgnore`) is skipped.
-* **With git (the default):** extract checks out `CICD_BRANCH` (default `main`) and removes its `.bpmn`, `.dmn` and
-  `.form` files from `MODEL_PATH`, so models deleted in Web Modeler are deleted from the repository too. It then
-  extracts, and commits and pushes the `.bpmn`, `.dmn` and `.form` files and the configuration file. Other files are
-  extracted but not committed.
-  * Known issue in 2.3.3: if `MODEL_PATH` has models directly in it as well as in subfolders, changes to the models in
-    the subfolders aren't committed, including new and deleted models. Keeping all the models in subfolders, or all
-    directly in `MODEL_PATH`, avoids it.
+* **With git (the default):** extract checks out `CICD_BRANCH` (default `main`) and removes the `.bpmn`, `.dmn` and
+  `.form` files under `MODEL_PATH`, subfolders included, so models deleted in Web Modeler are deleted from the
+  repository too. It then extracts, and commits and pushes the `.bpmn`, `.dmn` and `.form` files under `MODEL_PATH`
+  and the configuration file. Other files, such as Web Modeler's README files, are extracted but not committed, and
+  files outside `MODEL_PATH` are left alone.
+  * Set `MODEL_PATH` to a folder of its own for the extracted files. If it's the root of the repository, which is
+    the default, extract warns and replaces every `.bpmn`, `.dmn` and `.form` file in the repository with what's in
+    Web Modeler. A future release (3.0.0) will make this an error.
+  * Fixed in 2.4.0: in 2.3.3, if `MODEL_PATH` had models directly in it as well as in subfolders, changes to the
+    models in the subfolders weren't committed, including new and deleted models.
 * **With `NO_GIT`:** extract only writes the files. It doesn't remove files for models that were deleted in Web
   Modeler, so to get an exact copy of the project, extract into an empty folder.
+
+## Logging
+* WMED logs to standard output. Each message starts with its level and source, for example `ERROR:Deployment:…`.
+* `LOG_LEVEL` sets how much it logs: `CRITICAL`, `ERROR` (the default), `WARNING`, `INFO` or `DEBUG`. At `INFO`,
+  deploy logs each file it deploys, with its size.
+* Secrets are masked as `****` at every level: the OAuth client secret, `CLUSTER_PASSWORD`, bearer and basic
+  credentials, and access, refresh and ID tokens. `DEBUG` still logs a lot, including the requests WMED makes, so use
+  it only while investigating a problem.
+
+## Empty settings
+Some CI systems set a variable that isn't defined to an empty string. Since 2.4.0, WMED treats these settings as not
+set when they're empty: `OAUTH2_TOKEN_URL` (for SaaS, WMED then uses Camunda's token URL), `OAUTH2_AUDIENCE`,
+`OAUTH2_SCOPE`, `ZEEBE_TENANT_IDS` and `MODEL_PATH`. Empty on/off settings, such as `CONTINUE_ON_ERROR`, are off.
+`ZEEBE_TENANT_IDS` also ignores empty entries and spaces around each tenant ID.
 
 # Web Modeler project configuration
 
@@ -210,7 +229,7 @@ project:
 | `CAMUNDA_WM_CLIENT_SECRET` | _Deprecated:_ see `OAUTH2_CLIENT_SECRET`                                                                                                                                                                           |                                                                                                                                                         |
 | `CAMUNDA_WM_HOST`          | The hostname of the Web Modeler installation                                                                                                                                                                       | Optional (default = `cloud.camunda.io`)                                                                                                                 |
 | `CAMUNDA_WM_PROJECT`       | The name given to the Web Modeler Project that is to be extracted                                                                                                                                                  | Optional for "extract" operation. If not provided then the project Id from `wm-project-id` file in the repository will be used                          |
-| `CAMUNDA_WM_SSL`           | Whether to use an SSL connection or not                                                                                                                                                                            | Optional (default = `true`)                                                                                                                             |
+| `CAMUNDA_WM_SSL`           | Whether to use an SSL connection or not: `true`, `1` or `yes`; or `false`, `0` or `no`                                                                                                                             | Optional (default = `true`)                                                                                                                             |
 | `CICD_ACCESS_TOKEN`        | The access token issued that provides permissions for remote Git operations                                                                                                                                        | Required for "extract" operation                                                                                                                        |
 | `CICD_BRANCH`              | The branch that the extracted model should be committed to                                                                                                                                                         | Optional (default = `main`)                                                                                                                             |
 | `CICD_PLATFORM`            | Indicates which CI/CD platform is being used, with the supported options of "gitlab", "github" or "bitbucket"                                                                                                      | Required for "extract" operation                                                                                                                        |
@@ -218,15 +237,18 @@ project:
 | `CICD_SERVER_HOST`         | The GitLab server host                                                                                                                                                                                             | Optional for "extract" operation. For on-premise GitLab, otherwise defaults to "gitlab.com"                                                             |
 | `CLUSTER_HOST`             | The hostname or IP of the Camunda cluster gateway                                                                                                                                                                  | Required for "deploy" operation in Self managed environments                                                                                            |
 | `CLUSTER_ID`               | The Id of the Camunda SaaS cluster                                                                                                                                                                                 | Required for "deploy" operation in SaaS environments                                                                                                    |
+| `CLUSTER_PASSWORD`         | The password for basic authentication to a Self-Managed Camunda 8.8+ cluster that uses its own identity. Needs TLS on the gateway, and `CLUSTER_USERNAME`                                                          | Optional for "deploy" operation. Not with `CLUSTER_ID` or `OAUTH2_CLIENT_ID`                                                                            |
 | `CLUSTER_PORT`             | The port number of the Camunda cluster gateway                                                                                                                                                                     | Optional for "deploy" operation in Self managed environments (default = `26500`)                                                                        |
 | `CLUSTER_REGION`           | The region code the cluster is running in                                                                                                                                                                          | Required for "deploy" operation in SaaS environments                                                                                                    |
+| `CLUSTER_USERNAME`         | The user name for basic authentication to a Self-Managed Camunda 8.8+ cluster that uses its own identity. Needs `CLUSTER_PASSWORD`                                                                                 | Optional for "deploy" operation. Not with `CLUSTER_ID` or `OAUTH2_CLIENT_ID`                                                                            |
 | `COMMIT_MSG`               | The message applied to the extract commit                                                                                                                                                                          | Optional (default = `Updated by Camunda extract-deploy pipeline`)                                                                                       |
-| `CONTINUE_ON_ERROR`        | Don't stop deployment if resources have errors. By default a deployment is atomic and it eiter all succeeds or nothing is deployed, this allows for some to fail deployment, but those that are valid are deployed | Optional for "deploy" operation                                                                                                                         |
+| `CONTINUE_ON_ERROR`        | Deploy the files one at a time, so that a file with errors doesn't stop the others: `true`, `1` or `yes` turn it on (see [Deploy](#deploy))                                                                        | Optional for "deploy" operation (default = off)                                                                                                         |
 | `EXCLUDE`                  | [RegEx pattern](https://docs.python.org/3/howto/regex.html) of path segments to exclude from extraction (Default: `wmedIgnore`)                                                                                    | Optional for "extract" operation                                                                                                                        |
 | `GIT_USER_EMAIL`           | The Git email address used for committing extracted Web Modeler files                                                                                                                                              | Required for "extract" operation                                                                                                                        |
 | `GIT_USERNAME`             | The Git user name used for committing extracted Web Modeler files                                                                                                                                                  | Required for "extract" operation                                                                                                                        |
+| `LOG_LEVEL`                | How much WMED logs: `CRITICAL`, `ERROR`, `WARNING`, `INFO` or `DEBUG` (see [Logging](#logging))                                                                                                                    | Optional (default = `ERROR`)                                                                                                                            |
 | `NO_GIT_FETCH`             | Specify `TRUE` to skip git fetch when deploying                                                                                                                                                                    | Required when running deploy.sh in AWS CodeDeploy                                                                                                       |
-| `MODEL_PATH`               | The directory that "extract" will write the extracted files to                                                                                                                                                     | Optional (default=`model`)                                                                                                                              |
+| `MODEL_PATH`               | The directory that "extract" writes the extracted files to, and that "deploy" deploys from. With git, set it to a folder of its own (see [Extract](#extract))                                                      | Optional (default = `.`)                                                                                                                                |
 | `PROJECT_TAG`              | The label given to the tags created and also the tag that is checked out and deployed                                                                                                                              | Required for "deploy" operation                                                                                                                         |
 | `OAUTH2_AUDIENCE`          | The OAuth2 Audience                                                                                                                                                                                                | Optional, use if needed for your identity/authentication provider                                                                                       |
 | `OAUTH2_CLIENT_ID`         | The OAuth2 Client Id                                                                                                                                                                                               | Required for "extract" (Web modeler read access) and "deploy" (Zeebe write access), and "deployTemplates" (Web Modeler write/update access)             |
